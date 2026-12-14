@@ -1,0 +1,31 @@
+name: Build Win32 Binaries
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-win32:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup MSBuild (32-bit x86)
+        uses: microsoft/setup-msbuild@v2
+        with:
+          msbuild-architecture: x86
+
+      - name: Build vs2026\alice.sln (Release|Win32)
+        run: |
+          msbuild vs2026\alice.sln /p:Configuration=Release /p:Platform=Win32 /m
+
+      - name: Collect EXE and DLLs
+        run: |
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+          Get-ChildItem -Path vs2026 -Recurse -Include alice.exe,cgamex86.dll,fgamex86.dll | Copy-Item -Destination release\
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: alice1-win32
+          path: release/*
