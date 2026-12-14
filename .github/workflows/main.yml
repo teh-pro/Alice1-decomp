@@ -15,9 +15,10 @@ jobs:
         with:
           msbuild-architecture: x86
 
-      - name: Build vs2026\alice.sln (Release|Win32)
+      - name: Build vs2026\alice.sln (Release|x86)
         run: |
-          msbuild vs2026\alice.sln /p:Configuration=Release /p:Platform=Win32 /m
+          Select-String -Path vs2026\alice.sln -Pattern "Release\|"
+          msbuild vs2026\alice.sln /p:Configuration=Release /p:Platform=x86 /m
 
       - name: Collect EXE and DLLs
         run: |
